@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>إنشاء حساب جديد</title>
+    <style>
+        :root {
+            --bg: #0f1724;
+            --accent: #06b6d4;
+            --muted: #94a3b8;
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            background: radial-gradient(1000px 500px at 90% 90%, rgba(6, 182, 212, 0.08), transparent), var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            color: #e6eef6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 32px;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(2, 6, 23, 0.6);
+            backdrop-filter: blur(6px);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 22px;
+            margin-bottom: 24px;
+            color: #dbeafe;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        input {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 12px 14px;
+            border-radius: 10px;
+            color: var(--accent);
+            outline: none;
+            font-size: 16px;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.15);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 0;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--accent), #7c3aed);
+            color: #071426;
+            margin-top: 10px;
+        }
+
+        .meta {
+            text-align: center;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .meta a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .meta a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <h1>إنشاء حساب جديد</h1>
+        <form id="registerForm">
+            <div class="field">
+                <label for="username">اسم المستخدم</label>
+                <input id="username" name="username" type="text" placeholder="اختر اسم المستخدم" required>
+            </div>
+            <div class="field">
+                <label for="email">البريد الإلكتروني</label>
+                <input id="email" name="email" type="email" placeholder="example@email.com" required>
+            </div>
+            <div class="field">
+                <label for="password">كلمة السر</label>
+                <input id="password" name="password" type="password" placeholder="••••••••" required>
+            </div>
+            <div class="field">
+                <label for="confirm">تأكيد كلمة السر</label>
+                <input id="confirm" name="confirm" type="password" placeholder="أعد إدخال كلمة السر" required>
+            </div>
+            <button type="submit" class="btn">إنشاء الحساب</button>
+            <p class="meta">لديك حساب بالفعل؟ <a href="login.html">تسجيل الدخول</a></p>
+        </form>
+    </main>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+        // ضع بيانات Firebase الخاصة بك هنا
+        const firebaseConfig = {
+            apiKey: "AIzaSyBN6E-bH6xiVntoLJlET2wx3SydGwqIr_w",
+            authDomain: "my-login-app-4722d.firebaseapp.com",
+            projectId: "my-login-app-4722d",
+            storageBucket: "my-login-app-4722d.firebasestorage.app",
+            messagingSenderId: "1074822411897",
+            appId: "1:1074822411897:web:81cd47e0ae3e5c6d6cc6a8"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        const form = document.getElementById('registerForm');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = form.username.value.trim();
+            const email = form.email.value.trim();
+            const password = form.password.value;
+            const confirm = form.confirm.value;
+
+            if (!username || !email || !password) {
+                alert('يرجى ملء جميع الحقول');
+                return;
+            }
+            if (password !== confirm) {
+                alert('كلمتا السر غير متطابقتين');
+                return;
+            }
+
+            try {
+                await createUserWithEmailAndPassword(auth, email, password);
+                alert('تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول.');
+                window.location.href = 'login.html';
+            } catch (error) {
+                console.error(error);
+                alert(error.message);
+            }
+        });
+    </script>
+</body>
+
+</html>
